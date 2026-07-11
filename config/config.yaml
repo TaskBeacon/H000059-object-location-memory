@@ -1,0 +1,41 @@
+subinfo_fields:
+  - name: subject_id
+    type: int
+    constraints: {min: 101, max: 999, digits: 3}
+subinfo_mapping: {subject_id: Participant ID, Participant Information: Participant Information, registration_failed: Registration failed, registration_successful: Registration successful, invalid_input: "Invalid input for {field}"}
+window: {size: [1024, 768], units: pix, screen: 0, bg_color: lightgray, fullscreen: false, monitor_width_cm: 35.5, monitor_distance_cm: 60}
+task:
+  task_name: Object-Location Memory Task
+  save_path: ./outputs/web
+  total_blocks: 2
+  total_trials: 4
+  trial_per_block: 2
+  conditions: [suppression, silent]
+  condition_order: [suppression, silent]
+  practice_trials_per_condition: 1
+  random_seed: 2026
+  overall_seed: 2026
+  key_list: [space, "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+  seed_mode: same_across_sub
+  input_mode: keyboard
+  hide_cursor: true
+  delta: 1
+timing: {fixation_duration: 0.500, study_duration: 30.000, retention_duration: 0.500, assignment_window: 10.000, practice_feedback_duration: 1.500, iti_duration: 0.500}
+stimuli:
+  fixation: {type: text, text: "+", color: black, font: Arial, height: 44, pos: [0, 0]}
+  blank: {type: rect, width: 1600, height: 1200, fillColor: lightgray, lineColor: lightgray, lineWidth: 0, pos: [0, 0]}
+  instruction_text: {type: text, text: "You will study ten familiar objects and their locations. At test, the occupied positions will be marked with number keys. For each queried object, press the key marking its original position.\n\nPress Space to begin.", color: black, font: Arial, height: 28, wrapWidth: 860, pos: [0, 0]}
+  suppression_intro: {type: text, text: "Articulatory-suppression block\n\nDuring every study display, repeat BLAH aloud continuously. Stop speaking when the numbered test display appears.\n\nA practice trial comes first. Press Space to start this block.", color: black, font: Arial, height: 27, wrapWidth: 860, pos: [0, 0]}
+  silent_intro: {type: text, text: "Silent-study block\n\nStudy each display silently and remember which object occupies each location.\n\nA practice trial comes first. Press Space to start this block.", color: black, font: Arial, height: 27, wrapWidth: 860, pos: [0, 0]}
+  study_suppression: {type: text, text: "REPEAT BLAH ALOUD\n\n{study_grid}\n\nMemorize each object and its position.", color: black, font: Consolas, height: 23, wrapWidth: 760, pos: [0, 0]}
+  study_silent: {type: text, text: "STUDY SILENTLY\n\n{study_grid}\n\nMemorize each object and its position.", color: black, font: Consolas, height: 23, wrapWidth: 760, pos: [0, 0]}
+  recall_display: {type: text, text: "Which position contained {object_name}?   ({query_number}/10)\n\n{marker_grid}\n\nPress the number shown at the remembered position.", color: black, font: Consolas, height: 23, wrapWidth: 760, pos: [0, 0]}
+  practice_feedback: {type: text, text: "Practice complete\n\nCorrect assignments: {correct_assignments}/{assignment_count}", color: black, font: Arial, height: 32, wrapWidth: 760, pos: [0, 0]}
+  block_break: {type: text, text: "{condition_name} block complete\n\nAssignment accuracy: {assignment_accuracy}\nMislocated objects: {mislocated_percentage}\n\nPress Space for the next block.", color: black, font: Arial, height: 28, wrapWidth: 820, pos: [0, 0]}
+  good_bye: {type: text, text: "Task complete\n\nAssignment accuracy: {assignment_accuracy}\nMislocated objects: {mislocated_percentage}\nMean assignment RT: {mean_assignment_rt} s\n\nPress Space to exit.", color: black, font: Arial, height: 28, wrapWidth: 820, pos: [0, 0]}
+triggers:
+  map: {exp_onset: 1, exp_end: 2, block_onset: 10, block_end: 11, fixation_onset: 20, study_onset: 30, retention_onset: 40, assignment_onset: 50, response_1: 61, response_2: 62, response_3: 63, response_4: 64, response_5: 65, response_6: 66, response_7: 67, response_8: 68, response_9: 69, response_0: 70, response_timeout: 79, practice_feedback_onset: 80, iti_onset: 90}
+  driver: {type: browser}
+  policy: {strict: false}
+  timing: {post_delay_s: 0.001}
+
