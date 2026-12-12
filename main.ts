@@ -19,7 +19,7 @@ function waitTrial(stimBank: StimBank, id: string, stimId: string): CompiledTria
   const unit = trial.unit(id).addStim(stimBank.get(stimId));
   set_trial_context(unit, { trial_id: trial.trial_id, phase: id, deadline_s: null, valid_keys: ["space"], block_id: id, condition_id: id, task_factors: { stage: id }, stim_id: stimId });
   unit.waitAndContinue({ keys: ["space"] });
-  return trial.build();
+  return trial.excludeFromReduced().build();
 }
 
 function planTrial(settings: SettingsView, stimBank: StimBank, plan: TrialPlan, blockId: string): CompiledTrial {
@@ -36,13 +36,12 @@ function blockSummary(stimBank: StimBank, condition: EncodingCondition, blockIdx
     const summary = summarizeTrials(rows);
     return stimBank.get_and_format("block_break", {
       condition_name: condition,
-      assignment_accuracy: `${(summary.assignment_accuracy * 100).toFixed(1)}%`,
-      mislocated_percentage: `${summary.mislocated_percentage.toFixed(1)}%`
+      ...summary,
     });
   });
   set_trial_context(unit, { trial_id: trial.trial_id, phase: "block_summary", deadline_s: null, valid_keys: ["space"], block_id: id, condition_id: id, task_factors: { stage: "block_summary", condition, block_idx: blockIdx }, stim_id: "block_break" });
   unit.waitAndContinue({ keys: ["space"] });
-  return trial.build();
+  return trial.excludeFromReduced().build();
 }
 
 function goodbye(stimBank: StimBank): CompiledTrial {
@@ -50,17 +49,16 @@ function goodbye(stimBank: StimBank): CompiledTrial {
   const unit = trial.unit("good_bye").addStim((_, runtime) => {
     const summary = summarizeTrials(runtime.getReducedRows());
     return stimBank.get_and_format("good_bye", {
-      assignment_accuracy: `${(summary.assignment_accuracy * 100).toFixed(1)}%`,
-      mislocated_percentage: `${summary.mislocated_percentage.toFixed(1)}%`,
-      mean_assignment_rt: summary.mean_assignment_rt.toFixed(3)
+      ...summary,
+      mean_rt_label: summary.mean_assignment_rt == null ? "n/a" : summary.mean_assignment_rt.toFixed(3) + " s"
     });
   });
   set_trial_context(unit, { trial_id: trial.trial_id, phase: "good_bye", deadline_s: null, valid_keys: ["space"], block_id: "good_bye", condition_id: "good_bye", task_factors: { stage: "good_bye" }, stim_id: "good_bye" });
   unit.waitAndContinue({ keys: ["space"] });
-  return trial.build();
+  return trial.excludeFromReduced().build();
 }
 
-function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[] {
+export function buildTrials(settings: SettingsView, stimBank: StimBank): CompiledTrial[] {
   reset_trial_counter();
   const seed = Number(settings.random_seed ?? settings.overall_seed ?? 2026);
   const scoredCount = Number(settings.trial_per_block ?? 2);
@@ -85,6 +83,16 @@ export async function main(root: HTMLElement): Promise<unknown> {
   const settings = TaskSettings.from_dict(parsed.task_config) as SettingsView;
   settings.triggers = parsed.trigger_config;
   const subInfo = new SubInfo(parsed.subform_config);
+  // Decode unique images before the first timed trial, including cues used later.
+  const urls = new Set<string>();
+  for (const spec of Object.values(parsed.stim_config)) {
+    if (spec.type === "image") urls.add(spec.image);
+  }
+  await Promise.all([...urls].map(async url => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+  }));
   const stimBank = new StimBank(parsed.stim_config);
   return mountTaskApp({ root, task_id: TASK_ID, task_name: TASK_NAME, task_description: TASK_DESCRIPTION, settings, subInfo, stimBank, buildTrials: () => buildTrials(settings, stimBank) });
 }

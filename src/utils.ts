@@ -70,8 +70,16 @@ export function generateTrialPlans(options: {
   for (let trialIndex = 0; trialIndex < options.count; trialIndex += 1) {
     const trialSeed = options.seed + options.blockIdx * 1009 + trialIndex * 97 + (options.isPractice ? 1 : 5003);
     const rng = new PythonRandom(trialSeed);
-    const chosenObjects = shuffled(rng, [...OBJECTS]).slice(0, 10);
-    const layoutIndex = (options.blockIdx * 3 + trialIndex + (options.isPractice ? 1 : 0)) % LAYOUTS.length;
+    // Python sample() uses a shrinking pool for ten draws out of nineteen.
+    const pool = [...OBJECTS];
+    const chosenObjects = Array.from({length: 10}, () => {
+      const i = rng.randBelow(pool.length);
+      const item = pool[i];
+      pool[i] = pool[pool.length - 1];
+      pool.pop();
+      return item;
+    });
+    const layoutIndex = (options.blockIdx * 3 + trialIndex + (options.isPractice ? 2 : 0)) % LAYOUTS.length;
     const occupiedIndices = shuffled(rng, [...LAYOUTS[layoutIndex]]);
     const sortedIndices = [...occupiedIndices].sort((a, b) => a - b);
     const studyValues = new Map<number, string>();
@@ -103,15 +111,23 @@ function bool(value: unknown): boolean {
   return value === true || value === 1 || String(value).toLowerCase() === "true";
 }
 
-export function summarizeTrials(rows: Array<Record<string, unknown>>): { assignment_accuracy: number; mislocated_percentage: number; mean_assignment_rt: number } {
+export function summarizeTrials(rows: Array<Record<string, unknown>>): { assignment_accuracy: number; mislocated_percentage: number; mean_assignment_rt: number | null; timeout_count: number } {
   const scored = rows.filter((row) => !bool(row.is_practice) && (["suppression", "silent"] as string[]).includes(String(row.condition)));
   const totalItems = scored.reduce((sum, row) => sum + Number(row.assignment_count ?? 0), 0);
   const totalCorrect = scored.reduce((sum, row) => sum + Number(row.correct_assignments ?? 0), 0);
   const accuracy = totalItems ? totalCorrect / totalItems : 0;
-  const rts = scored.map((row) => Number(row.mean_assignment_rt)).filter(Number.isFinite);
+  const answered = scored.reduce((n, row) => n + Number(row.answered_assignments), 0);
+  const rts = scored.flatMap(row => (row.assignment_records as Array<{response_rt: number | null}>)
+    .map(record => record.response_rt).filter((x): x is number => typeof x === "number" && Number.isFinite(x)));
   return {
     assignment_accuracy: accuracy,
-    mislocated_percentage: totalItems ? (100 * (totalItems - totalCorrect)) / totalItems : 0,
-    mean_assignment_rt: rts.length ? rts.reduce((sum, value) => sum + value, 0) / rts.length : 0
+    mislocated_percentage: totalItems ? (100 * (answered - totalCorrect)) / totalItems : 0,
+    mean_assignment_rt: rts.length ? rts.reduce((sum, value) => sum + value, 0) / rts.length : null,
+    timeout_count: totalItems - answered
   };
+}
+
+export function cellPosition(index: number, step: number): [number, number] {
+  if (!Number.isInteger(index) || index < 0 || index >= 16) throw Error("Grid index out of bounds");
+  return [(index % 4 - 1.5) * step, (1.5 - Math.floor(index / 4)) * step];
 }

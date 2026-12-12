@@ -26,3 +26,11 @@ https://taskbeacon.github.io/psyflow-web/?task=H000059-object-location-memory
 
 The source repository intentionally contains no task-local frontend shell, dependencies, or build output.
 
+
+## Audit 2026-12-12
+
+The same generated picture appears in study and the query. Practice uses a different layout from both scored arrays in its condition. The 4 by 4 grid uses 114 px steps with 92 px square pictures.
+
+The formal export contains six arrays. Filter is_practice before analyzing the four scored arrays. assignment_records contains the ten item-level outcomes. assignment_accuracy is correct / 10. mislocated_percentage now counts wrong positions / 10, excluding omissions from the numerator. timeout_count records omissions. incorrect_percentage retains the previous combined error measure, 100 times (wrong + missing) / 10. Summary RT pools answered nonpractice items. response_key and response_rt reflect the final item only.
+
+Recognition of these drawings has not been normed. Historical text abbreviations, keyboard response method, fixed condition order and deadline limit cross-study comparisons. The task does not verify spoken compliance.
